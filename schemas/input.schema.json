@@ -127,6 +127,59 @@
               "maxLength": 64,
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
               "type": "string"
+            },
+            "plan": {
+              "additionalProperties": false,
+              "properties": {
+                "plan_ref": {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                  "type": "string"
+                },
+                "segments": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "segment_id": {
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                        "type": "string"
+                      },
+                      "segment_index": {
+                        "maximum": 32,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "segment_role": {
+                        "enum": [
+                          "key_relation",
+                          "plain",
+                          "question"
+                        ]
+                      },
+                      "segment_sha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "segment_id",
+                      "segment_index",
+                      "segment_role",
+                      "segment_sha256"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "plan_ref",
+                "segments"
+              ],
+              "type": "object"
             }
           },
           "required": [
@@ -270,6 +323,59 @@
               "maxLength": 64,
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
               "type": "string"
+            },
+            "plan": {
+              "additionalProperties": false,
+              "properties": {
+                "plan_ref": {
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                  "type": "string"
+                },
+                "segments": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "segment_id": {
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                        "type": "string"
+                      },
+                      "segment_index": {
+                        "maximum": 32,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "segment_role": {
+                        "enum": [
+                          "key_relation",
+                          "plain",
+                          "question"
+                        ]
+                      },
+                      "segment_sha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "segment_id",
+                      "segment_index",
+                      "segment_role",
+                      "segment_sha256"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 32,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "plan_ref",
+                "segments"
+              ],
+              "type": "object"
             }
           },
           "required": [
@@ -555,6 +661,11 @@
           "minimum": 1,
           "type": "integer"
         },
+        "feedback_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
         "kind": {
           "const": "preference"
         },
@@ -631,6 +742,109 @@
         "session",
         "turn",
         "updates"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "approval_source": {
+          "enum": [
+            "deepseek_approved",
+            "ordinary_host_approved"
+          ]
+        },
+        "content_ref": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "content_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "decision_ref": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "epoch": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "kind": {
+          "const": "segment"
+        },
+        "plan_ref": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "problem": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "problem_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "segment_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "segment_index": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "segment_role": {
+          "enum": [
+            "key_relation",
+            "plain",
+            "question"
+          ]
+        },
+        "segment_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "session": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "turn": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "approval_source",
+        "content_ref",
+        "content_sha256",
+        "decision_ref",
+        "epoch",
+        "kind",
+        "plan_ref",
+        "problem",
+        "problem_seq",
+        "segment_id",
+        "segment_index",
+        "segment_role",
+        "segment_sha256",
+        "seq",
+        "session",
+        "turn"
       ],
       "type": "object"
     }

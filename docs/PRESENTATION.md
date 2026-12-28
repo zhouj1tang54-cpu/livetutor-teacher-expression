@@ -1,4 +1,4 @@
-# Approved content identity and explicit session delivery preferences (v0.1.4)
+# Approved content identity and explicit session delivery preferences (v0.1.5)
 ## Authority boundaries
 The teaching model (e.g. DeepSeek) alone determines the mathematical content, method, teaching action and final approved spoken words. A local trusted host performs or obtains its existing verification and binds exact approved text to the current decision/board generation. This module is a **presentation-only advisor**, not a second teacher, model, solver, text rewriter, voice synthesizer, or play authorizer.
 The advisor does not accept teaching text, photographs, raw audio, credentials, personality records, or inferred learner emotion. A hash is not a proof that mathematics or authorization is valid; the trusted host must own both. 
@@ -36,3 +36,6 @@ Artificial example only, not program-generated or real voice:
 Same content hash in all three. If the host wants to change the sentence to “我们先把3移过去” or provide a different analogy, it must obtain DeepSeek-confirmed exact phrasing and new identity; the advisor does not produce those words itself.
 ## Provider presentation (no unverified parameters)
 The adapter sends no speech, instructions, call IDs, speed, emotion labels or vendor requests. For a supported real-time voice provider, inspect its actual negotiated capability and current official API contract before mapping symbolic pace/prosody into any provider field. If speed is supported, honor only an agreed runtime-verified mapping, never the module's warmth/energy values as an acoustic percentage. For MOSS-style requests, speech / instructions / call_ids are mutually exclusive alternatives where defined by the verified deployment contract; do not combine them. Never append “slow”, an emotion label, control tag, or numeric warmth to the approved mathematical sentence. If provider support/parameter semantics are unclear, retain the unchanged authorized content with the original supported presentation path; if original authorization is unclear, hold. No extra speech provider or model to implement this fallback.
+
+## 0.1.5 optional extensions
+See [SEGMENTS.md](SEGMENTS.md) for pre-approved segment plans and feedback_seq. The original whole-content path stays available immediately for each independently approved streaming text/step; do not wait for a full response.

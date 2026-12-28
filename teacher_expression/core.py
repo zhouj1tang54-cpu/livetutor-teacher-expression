@@ -1,7 +1,9 @@
 """A single owner invokes one Engine per live connection, serially."""
 import re
+from collections import deque
+from copy import deepcopy
 
-VERSION = "0.1.4-rc.1"
+VERSION = "0.1.5-rc.1"
 BASE = {"warmth": .5, "energy": .5}
 # Mode -> desired warmth/energy, preferred pace, emphasis on authorized words, pauses.
 STYLES = {
@@ -14,7 +16,7 @@ STYLES = {
     "own_mistake": (.61, .42, "measured", "teacher_revision", "between_clauses"),
     "gentle_humor": (.62, .51, "natural", "analogy", "brief"),
 }
-KINDS = {"problem_open", "turn_open", "cancel", "request_wait", "resume", "decision", "close", "preference"}
+KINDS = {"problem_open", "turn_open", "cancel", "request_wait", "resume", "decision", "close", "preference", "segment"}
 ACTS = {"neutral", "ask_method", "notice_relation", "affirm_step", "rephrase", "correct_step",
         "revise_teacher", "analogy", "wait", "clarify_view"}
 SIGNALS = {"asks_why", "requests_hint", "asks_rephrase", "independent_step", "target_visible",
@@ -32,6 +34,10 @@ PREFERENCE_ENUMS = {
 }
 PREFERENCE_FIELDS = {"updates","preference_ref"}
 PRESENTATION_KEYS = {"for_decision","content_ref","content_sha256","approval_source"}
+SEGMENT_ROLES = {"plain","key_relation","question"}
+SEGMENT_ITEM = {"segment_id","segment_index","segment_sha256","segment_role"}
+SEGMENT_PARENT = {"decision_ref","content_ref","content_sha256","approval_source","plan_ref"}
+SEGMENT_FIELDS = SEGMENT_PARENT | SEGMENT_ITEM
 APPROVAL_SOURCES = {"deepseek_approved","ordinary_host_approved"}
 FINGERPRINT = re.compile(r"[a-f0-9]{64}\Z", re.ASCII)
 # Trusted host's closed-plan review, not a text classifier or a model instruction.
@@ -86,30 +92,55 @@ def valid_review(r, decision_ref):
 
 def valid_preference(x):
     u=x["updates"]
-    return (ident(x["preference_ref"]) and type(u) is dict and bool(u)
+    return (ident(x["preference_ref"]) and ("feedback_seq" not in x or integer(x["feedback_seq"]) and x["feedback_seq"] <= x["seq"]) and type(u) is dict and bool(u)
             and u.keys() <= PREFERENCE_ENUMS.keys()
             and all(type(v) is str and v in PREFERENCE_ENUMS[k] for k,v in u.items()))
 
+def valid_digest(x):
+    return type(x) is str and FINGERPRINT.fullmatch(x) is not None
+
+def valid_segment_item(item):
+    return (type(item) is dict and item.keys()==SEGMENT_ITEM
+            and ident(item["segment_id"]) and integer(item["segment_index"]) and item["segment_index"]<=32
+            and valid_digest(item["segment_sha256"]) and type(item["segment_role"]) is str and item["segment_role"] in SEGMENT_ROLES)
+
+def valid_plan(p):
+    if type(p) is not dict or p.keys()!={"plan_ref","segments"} or not ident(p["plan_ref"]):
+        return False
+    items=p["segments"]
+    return (type(items) is list and 1<=len(items)<=32
+            and all(valid_segment_item(x) and x["segment_index"]==i for i,x in enumerate(items,1))
+            and len({x["segment_id"] for x in items})==len(items))
+
+def valid_segment_request(x):
+    return (all(ident(x[k]) for k in ("decision_ref","content_ref","plan_ref"))
+            and valid_digest(x["content_sha256"]) and type(x["approval_source"]) is str
+            and x["approval_source"] in APPROVAL_SOURCES and valid_segment_item({k:x[k] for k in SEGMENT_ITEM}))
+
 def valid_presentation(p, x):
-    return (type(p) is dict and p.keys()==PRESENTATION_KEYS
+    return (type(p) is dict and (p.keys()==PRESENTATION_KEYS or p.keys()==PRESENTATION_KEYS|{"plan"})
             and ident(p["for_decision"]) and p["for_decision"]==x["decision_ref"]
             and ident(p["content_ref"]) and type(p["content_sha256"]) is str
             and FINGERPRINT.fullmatch(p["content_sha256"]) is not None
             and type(p["approval_source"]) is str and p["approval_source"] in APPROVAL_SOURCES
-            and (p["approval_source"]!="ordinary_host_approved" or x["act"]=="neutral"))
+            and (p["approval_source"]!="ordinary_host_approved" or x["act"]=="neutral")
+            and ("plan" not in p or valid_plan(p["plan"])))
 
 def valid(x):
     if type(x) is not dict or type(x.get("kind")) is not str or x["kind"] not in KINDS:
         return False
     decision = x["kind"] == "decision"
-    required = COMMON | (DECISION if decision else PREFERENCE_FIELDS if x["kind"]=="preference" else set())
-    if not (required <= x.keys() and x.keys() <= (required | ({"review","presentation"} if decision else set()))):
+    required = COMMON | (DECISION if decision else PREFERENCE_FIELDS if x["kind"]=="preference" else SEGMENT_FIELDS if x["kind"]=="segment" else set())
+    optional={"review","presentation"} if decision else {"feedback_seq"} if x["kind"]=="preference" else set()
+    if not (required <= x.keys() and x.keys() <= (required | optional)):
         return False
     if not (all(ident(x[k]) for k in ("session", "problem"))
             and all(integer(x[k]) for k in ("epoch", "problem_seq", "turn", "seq"))):
         return False
     if x["kind"] == "preference":
         return valid_preference(x)
+    if x["kind"] == "segment":
+        return valid_segment_request(x)
     if not decision:
         return True
     s = x["signals"]
@@ -247,6 +278,9 @@ class Engine:
         self._sealed_challenge_refs = set()
         self._challenge_capacity_exhausted = False
         self.preferences = {k:"default" for k in PREFERENCE_ENUMS}
+        self._preference_feedback_order=0
+        self._recent_preference_refs=deque(maxlen=64)
+        self._segment_plan=None
 
     def _seal_challenge_ref(self, ref):
         if ref in self._sealed_challenge_refs:
@@ -257,7 +291,20 @@ class Engine:
         self._sealed_challenge_refs.add(ref)
 
     def handle(self, x):
+        if type(x) is dict and x.get("kind")=="segment":
+            return self._segment(x)
+        prior_last=self.last
         o = self._handle(x)
+        reason=o["reason"]
+        if reason in {"scope_bound","closed","interrupted","late_current_interrupt",
+                      "explicit_self_try","late_current_self_try","learner_turn","learner_floor_not_released",
+                      "explicit_resume","session_preference_updated"}:
+            self._segment_plan=None
+        # A different trusted newly attempted decision retires previous segment
+        # suggestions even if same-turn redecision must be rejected.
+        if self._segment_plan is not None and reason=="turn_already_processed" and self.last>prior_last:
+            if x.get("decision_ref")!=self._segment_plan["parent"]["decision_ref"]:
+                self._segment_plan=None
         # Only a lawful bound decision receives additional content identity.
         # Never emit any teaching text or playback permission.
         if (type(x) is dict and x.get("kind")=="decision" and "presentation" in x
@@ -278,6 +325,50 @@ class Engine:
                 "automatic_retry":False,
                 "playback_authorization":False,
             }
+            if utterance and "plan" in p:
+                plan=p["plan"]
+                parent={k:o["binding"][k] for k in SEGMENT_PARENT-{"plan_ref"}}
+                parent["plan_ref"]=plan["plan_ref"]
+                self._segment_plan={"parent":deepcopy(parent),"items":deepcopy(plan["segments"]),
+                                    "next":1,"hint":deepcopy(o["prosody_hint"]),"mode":o["mode"],
+                                    "advice":deepcopy(o["expression_advice"])}
+                ack=deepcopy(o["binding"]);ack.update(plan_ref=plan["plan_ref"],segment_count=len(plan["segments"]))
+                return response("segment_plan_bound",binding=ack)
+        return o
+
+    def _segment(self, x):
+        if not valid(x):
+            return response("bad_event")
+        if (x["session"],x["epoch"])!=(self.session,self.epoch) or self.closed:
+            return response("inactive_connection")
+        if x["seq"]<=self.last:
+            return response("duplicate_or_late")
+        if (x["problem"],x["problem_seq"])!=(self.problem,self.problem_seq):
+            return response("wrong_problem")
+        if x["turn"]!=self.turn:
+            return response("wrong_turn")
+        p=self._segment_plan
+        if p is None or self.waiting or self.cancelled:
+            return response("no_active_segment_plan")
+        if x["segment_index"]!=p["next"]:
+            return response("segment_out_of_order")
+        item=p["items"][p["next"]-1]
+        if any(x[k]!=v for k,v in p["parent"].items()) or any(x[k]!=v for k,v in item.items()):
+            return response("segment_binding_mismatch")
+        self.last=x["seq"]
+        b={k:x[k] for k in ("session","epoch","problem","problem_seq","turn","seq")}
+        b.update(p["parent"]);b.update(item)
+        hint=deepcopy(p["hint"]);role=item["segment_role"]
+        if role=="key_relation":
+            if hint["pace"]=="natural":hint["pace"]="measured"
+            hint["emphasis"]="one_step"
+        elif role=="question":
+            hint["emphasis"]="question_focus";hint["pause"]="after_question"
+        advice=deepcopy(p["advice"]);advice["route"]="same_approved_segment"
+        o=response("approved_segment_hint",action="style_hint_only",mode=p["mode"],binding=b,hint=hint)
+        o["expression_advice"]=advice
+        p["next"]+=1
+        if p["next"]>len(p["items"]): self._segment_plan=None
         return o
 
     def _handle(self, x):
@@ -332,6 +423,13 @@ class Engine:
         if k == "preference":
             # Scope has already passed. This neither grants the floor nor
             # consumes a teaching decision. Fixed-size current preferences only.
+            order=x.get("feedback_seq",x["seq"])
+            if x["preference_ref"] in self._recent_preference_refs:
+                return response("duplicate_preference_reference",binding=scope)
+            if order<=self._preference_feedback_order:
+                return response("stale_preference_feedback",binding=scope)
+            self._preference_feedback_order=order
+            self._recent_preference_refs.append(x["preference_ref"])
             self.preferences.update(x["updates"])
             return response("session_preference_updated", binding=scope)
         if k == "cancel":

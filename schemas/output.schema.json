@@ -11,72 +11,175 @@
       "then": {
         "properties": {
           "binding": {
-            "additionalProperties": false,
-            "properties": {
-              "approval_source": {
-                "enum": [
-                  "deepseek_approved",
-                  "ordinary_host_approved"
-                ]
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_source": {
+                    "enum": [
+                      "deepseek_approved",
+                      "ordinary_host_approved"
+                    ]
+                  },
+                  "content_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "content_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "approval_source",
+                  "content_ref",
+                  "content_sha256",
+                  "decision_ref",
+                  "epoch",
+                  "problem",
+                  "problem_seq",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
               },
-              "content_ref": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "content_sha256": {
-                "pattern": "^[a-f0-9]{64}$",
-                "type": "string"
-              },
-              "decision_ref": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "epoch": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "problem": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "problem_seq": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "seq": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "session": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "turn": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_source": {
+                    "enum": [
+                      "deepseek_approved",
+                      "ordinary_host_approved"
+                    ]
+                  },
+                  "content_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "content_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "plan_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "segment_id": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "segment_index": {
+                    "maximum": 32,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "segment_role": {
+                    "enum": [
+                      "key_relation",
+                      "plain",
+                      "question"
+                    ]
+                  },
+                  "segment_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "approval_source",
+                  "content_ref",
+                  "content_sha256",
+                  "decision_ref",
+                  "epoch",
+                  "plan_ref",
+                  "problem",
+                  "problem_seq",
+                  "segment_id",
+                  "segment_index",
+                  "segment_role",
+                  "segment_sha256",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
               }
-            },
-            "required": [
-              "approval_source",
-              "content_ref",
-              "content_sha256",
-              "decision_ref",
-              "epoch",
-              "problem",
-              "problem_seq",
-              "seq",
-              "session",
-              "turn"
-            ],
-            "type": "object"
+            ]
           }
         }
       }
@@ -85,72 +188,175 @@
       "if": {
         "properties": {
           "binding": {
-            "additionalProperties": false,
-            "properties": {
-              "approval_source": {
-                "enum": [
-                  "deepseek_approved",
-                  "ordinary_host_approved"
-                ]
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_source": {
+                    "enum": [
+                      "deepseek_approved",
+                      "ordinary_host_approved"
+                    ]
+                  },
+                  "content_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "content_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "approval_source",
+                  "content_ref",
+                  "content_sha256",
+                  "decision_ref",
+                  "epoch",
+                  "problem",
+                  "problem_seq",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
               },
-              "content_ref": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "content_sha256": {
-                "pattern": "^[a-f0-9]{64}$",
-                "type": "string"
-              },
-              "decision_ref": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "epoch": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "problem": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "problem_seq": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "seq": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
-              },
-              "session": {
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
-                "type": "string"
-              },
-              "turn": {
-                "maximum": 9007199254740991,
-                "minimum": 1,
-                "type": "integer"
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_source": {
+                    "enum": [
+                      "deepseek_approved",
+                      "ordinary_host_approved"
+                    ]
+                  },
+                  "content_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "content_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "plan_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "segment_id": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "segment_index": {
+                    "maximum": 32,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "segment_role": {
+                    "enum": [
+                      "key_relation",
+                      "plain",
+                      "question"
+                    ]
+                  },
+                  "segment_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "approval_source",
+                  "content_ref",
+                  "content_sha256",
+                  "decision_ref",
+                  "epoch",
+                  "plan_ref",
+                  "problem",
+                  "problem_seq",
+                  "segment_id",
+                  "segment_index",
+                  "segment_role",
+                  "segment_sha256",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
               }
-            },
-            "required": [
-              "approval_source",
-              "content_ref",
-              "content_sha256",
-              "decision_ref",
-              "epoch",
-              "problem",
-              "problem_seq",
-              "seq",
-              "session",
-              "turn"
-            ],
-            "type": "object"
+            ]
           }
         }
       },
@@ -291,6 +497,105 @@
                   "epoch",
                   "problem",
                   "problem_seq",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_source": {
+                    "enum": [
+                      "deepseek_approved",
+                      "ordinary_host_approved"
+                    ]
+                  },
+                  "content_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "content_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "plan_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "segment_id": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "segment_index": {
+                    "maximum": 32,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "segment_role": {
+                    "enum": [
+                      "key_relation",
+                      "plain",
+                      "question"
+                    ]
+                  },
+                  "segment_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "approval_source",
+                  "content_ref",
+                  "content_sha256",
+                  "decision_ref",
+                  "epoch",
+                  "plan_ref",
+                  "problem",
+                  "problem_seq",
+                  "segment_id",
+                  "segment_index",
+                  "segment_role",
+                  "segment_sha256",
                   "seq",
                   "session",
                   "turn"
@@ -585,6 +890,185 @@
             "turn"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "approval_source": {
+              "enum": [
+                "deepseek_approved",
+                "ordinary_host_approved"
+              ]
+            },
+            "content_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "content_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "decision_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "epoch": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "plan_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem_seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "segment_count": {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "session": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "turn": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "approval_source",
+            "content_ref",
+            "content_sha256",
+            "decision_ref",
+            "epoch",
+            "plan_ref",
+            "problem",
+            "problem_seq",
+            "segment_count",
+            "seq",
+            "session",
+            "turn"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "approval_source": {
+              "enum": [
+                "deepseek_approved",
+                "ordinary_host_approved"
+              ]
+            },
+            "content_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "content_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "decision_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "epoch": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "plan_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem_seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "segment_id": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "segment_index": {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "segment_role": {
+              "enum": [
+                "key_relation",
+                "plain",
+                "question"
+              ]
+            },
+            "segment_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "session": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "turn": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "approval_source",
+            "content_ref",
+            "content_sha256",
+            "decision_ref",
+            "epoch",
+            "plan_ref",
+            "problem",
+            "problem_seq",
+            "segment_id",
+            "segment_index",
+            "segment_role",
+            "segment_sha256",
+            "seq",
+            "session",
+            "turn"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -610,6 +1094,7 @@
         "route": {
           "enum": [
             "same_approved_content",
+            "same_approved_segment",
             "respect_wait",
             "host_review"
           ]
@@ -726,7 +1211,7 @@
       "type": "string"
     },
     "version": {
-      "const": "0.1.4-rc.1"
+      "const": "0.1.5-rc.1"
     }
   },
   "required": [

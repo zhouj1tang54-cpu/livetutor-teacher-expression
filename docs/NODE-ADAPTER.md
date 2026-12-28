@@ -4,7 +4,10 @@ Node 18+ and Python 3.8+ standard libraries. Tested on Linux Node24/Python3.12; 
     python3 -m unittest discover -s tests -v
     node adapter/test-host.cjs
     node adapter/test-presentation.cjs
-    node adapter/benchmark-local.cjs
+    node adapter/test-segments.cjs
+    node adapter/test-platform.cjs
+    node adapter/stress-ten.cjs
+    node adapter/run-local.cjs
 The last command is a local two-child-process, two-connection round-trip benchmark (250 turns each), not real provider or teaching latency. Set PYTHON to the chosen Python executable if needed. POSIX-specific simulated child-stall tests skip on Windows.
 ## Explicitly approved content (host example)
     const {TeacherExpressionAdapter,bindApprovedContent,matchesReviewedContent,adviceRoute}=require("./adapter/index.cjs");
@@ -29,3 +32,8 @@ Wrap await in an async function or ESM. For other teaching actions, include the 
 - host_review tells the host/teaching model that its expression proposal needs review. It does not choose new math content or set an automatic retry. No forced extra API request: use existing approved/control path; if real rewording needed, only the teaching model can approve it and bind a new current decision/hash. Respect_wait means do not speak, await actual release. Legacy style remains a hint and ordinary read/reply is not blocked by missing new presentation metadata. Advisor unavailable means no advice: host should use existing authorized ordinary neutral only when all existing gates permit it, otherwise hold or re-plan under its own teaching logic.
 - Adapter checks closed output structure, version, response binding, exactly matching content identity, and expected route. Queue bounded; timeouts, malformed/foreign response, overflow, disconnect or worker error fail closed and retire the local process. No automatic restart/replay. To recover, the host explicitly opens a new connection epoch, creates a new adapter, and re-establishes its own active problem, authorized text and review. Preferences start at default, stale output cannot match a new epoch.
 - Normal end: retire host output, submit close to current advisor, call shutdown. The actual classroom must implement these trusted event mappings through its existing coordinator. No production integration or vendor authentication in this package. Real vendor capability and prosody calibration are a separate concern (see PRESENTATION.md).
+
+## Optional segment and streaming host
+See [SEGMENTS.md](SEGMENTS.md). The default live streaming adaptation is independent whole-content advice per already-approved step, so first output does not wait for future steps; assign a new advisor delivery generation for each separately approved step while keeping actual student-turn control in the original host. Scope/answer/step IDs, exact text and final live gates are host-owned. Do not infer teaching classification, correctness or student emotion from raw step words when the real host lacks verified review fields; ordinary verified neutral expression is allowed under existing approval.
+For Windows verification, open the target environment and set PYTHON to the python.exe executable path, then node adapter/run-local.cjs. Child spawn uses shell:false, argument arrays and windowsHide. Current tests ran on Linux, including an actual executable path with spaces/normal close; Windows-specific execution remains unverified. SIGSTOP fault tests run only on POSIX.
+The standalone stress-ten command measures 10 concurrent local child connections and deliberate isolated overflow/exit probes; its timing is not a voice provider or classroom performance claim.

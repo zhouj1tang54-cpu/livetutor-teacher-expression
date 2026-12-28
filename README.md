@@ -1,20 +1,12 @@
 # Teacher Expression Engine / 教师表达层
-**0.1.4-rc.1** — standalone local advice for expression of already approved teaching content. MIT, original upstream attribution retained.
-The teaching model alone decides math, teaching method, explanation, next action and exact approved words. The advisor only suggests symbolic presentation, hold or review. It is not a solver, rewriter, voice/psychology detector, model, TTS, or playback authorization. No actual provider calls.
-## What's new
-- Optional exact UTF-8 approved-content identity, matched to the current decision. The Node host helper checks bytes/identifiers; never accepts changed math as the same approved sentence. Any rewrite needs the teaching model's confirmation through the host.
-- Distinguishes a learner's wait from a proposal needing host review. Neither generates unauthorized speech nor starts an automatic retry or other API call.
-- Explicit session preferences for slower/direct/restrained praise/plain/light delivery. Four bounded settings, individually reversible, no personality inference and no cross-connection persistence. No new teaching act, affect label or warmth/energy target change.
-- Retains 0.1.3's guarded acknowledgment, exploration, evidence-backed challenge and once-only invitation references. Ordinary authorized read/reply remains compatible without new metadata.
-- Standalone Node standard-library child-process bridge, content identity verification, live scope binding, fail closed, explicit fresh epoch recovery and local multi-connection benchmark.
-## Try it
-    python3 -m teacher_expression demo 3 < examples/synthetic.jsonl
+**0.1.5-rc.1** — standalone local expression advice for already approved teaching content. MIT; upstream attribution preserved. The teaching model alone decides mathematical content, method, next action and final words. The host validates exact content, current generation, authorization, audio and board; this advisor only offers symbolic presentation hints, hold or review, never solves or authorizes playback.
+## New
+- Optional host-preapproved semantic segment plan. Exact full-content and segment identities, ordered one-time requests, stale/cancelled advice discarded. The advisor never splits, changes, or concatenates mathematical text for playback. Ordinary streaming: give advice per approved step immediately; **no buffering an entire answer** or mandatory new fields.
+- Explicit reversible style preference sequence; reject old feedback even when transported later, bounded recent reference deduplication. No psychological inference or new affect mode/targets.
+- Existing strict review/host_review vs respect_wait, content identity, wait/cancel, prior challenge boundary, and Node local process bridge remain. Re-review always belongs to host/teaching model, not this module; no auto-retry or new provider call.
+- Node segment byte validation and current-advice identity helpers, genuine local 10-connection stress tests, queue/exit/failure isolation, and cross-platform shell-free validation. 
+## Run
     python3 -m unittest discover -s tests -v
-    python3 examples/check_grid.py
-    python3 examples/check_review_grid.py
-    python3 examples/check_support_grid.py
-    python3 examples/check_presentation_grid.py
-    node adapter/test-host.cjs
-    node adapter/test-presentation.cjs
-    node adapter/benchmark-local.cjs
-No Python/npm dependencies for runtime. See [PRESENTATION.md](docs/PRESENTATION.md), [NODE-ADAPTER.md](docs/NODE-ADAPTER.md), [CONTRACT.md](docs/CONTRACT.md), [SUPPORT.md](docs/SUPPORT.md), [REVIEW.md](docs/REVIEW.md) and JSON schemas. Tested independently on a local process substitute, no real classroom or speech provider. Real audio, semantic correctness of host-approved content and learning effectiveness remain to be validated independently.
+    node adapter/run-local.cjs
+No pip/npm dependencies needed. Optional individual checks: node adapter/test-segments.cjs, node adapter/test-platform.cjs, node adapter/stress-ten.cjs. Set PYTHON to actual python executable path (e.g. python.exe on Windows). This candidate was tested on Linux; actual Windows host, voice provider, classroom semantic integration and learning outcomes remain unverified.
+Docs: [SEGMENTS](docs/SEGMENTS.md), [PRESENTATION](docs/PRESENTATION.md), [NODE-ADAPTER](docs/NODE-ADAPTER.md), [CONTRACT](docs/CONTRACT.md), [SUPPORT](docs/SUPPORT.md), [REVIEW](docs/REVIEW.md), [schemas](schemas/input.schema.json). Existing whole-content path remains compatible.
