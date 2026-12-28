@@ -3,7 +3,7 @@ import re
 from collections import deque
 from copy import deepcopy
 
-VERSION = "0.1.6-rc.1"
+VERSION = "0.1.7-rc.1"
 BASE = {"warmth": .5, "energy": .5}
 # Mode -> desired warmth/energy, preferred pace, emphasis on authorized words, pauses.
 STYLES = {
@@ -280,6 +280,9 @@ class Engine:
         self.preferences = {k:"default" for k in PREFERENCE_ENUMS}
         self._preference_feedback_order=0
         self._recent_preference_refs=deque(maxlen=64)
+        # Recent approved recognition evidence only, not playback receipts or
+        # inferred learner emotion. Bounded to this problem/connection.
+        self._recent_recognition_refs=deque(maxlen=32)
         self._segment_plan=None
 
     def _seal_challenge_ref(self, ref):
@@ -294,6 +297,9 @@ class Engine:
         if type(x) is dict and x.get("kind")=="segment":
             return self._segment(x)
         prior_last=self.last
+        repeated_recognition=(type(x) is dict and x.get("act")=="affirm_step" and
+                              type(x.get("evidence_ref")) is str and
+                              x["evidence_ref"] in self._recent_recognition_refs)
         o = self._handle(x)
         reason=o["reason"]
         if reason in {"scope_bound","closed","interrupted","late_current_interrupt",
@@ -319,7 +325,7 @@ class Engine:
             o["expression_advice"] = {
                 "route":route,
                 "wording":("concise_direct" if self.preferences["phrasing"]=="direct" else "natural_spoken") if utterance else None,
-                "feedback":("factual_restraint" if self.preferences["praise"]=="restrained" else "specific_if_verified") if utterance else None,
+                "feedback":("factual_restraint" if self.preferences["praise"]=="restrained" or repeated_recognition else "specific_if_verified") if utterance else None,
                 "tone":("plain" if x.get("review",{}).get("tone_request")=="plain" or self.preferences["tone"]=="plain" else self.preferences["tone"]) if utterance else None,
                 "rewrite_requires_deepseek_confirmation":True,
                 "automatic_retry":False,
@@ -399,6 +405,7 @@ class Engine:
             self.problem, self.problem_seq, self.turn = x["problem"], x["problem_seq"], x["turn"]
             self.cancelled = self.used = False
             self.state = dict(BASE)
+            self._recent_recognition_refs.clear()
         elif (x["problem"], x["problem_seq"]) != (self.problem, self.problem_seq):
             return response("wrong_problem")
         elif k == "turn_open":
@@ -417,6 +424,7 @@ class Engine:
         if k == "close":
             self.closed = True
             self.state = dict(BASE)
+            self._recent_recognition_refs.clear()
             return response("closed", action="retire", binding=scope)
         if self.cancelled:
             return response("cancelled_turn")
@@ -458,11 +466,13 @@ class Engine:
             self._seal_challenge_ref(support["permission_ref"])
         if self.waiting or x["act"] == "wait":
             self.used = True
+            self.state = dict(BASE)  # a trusted deliberate pause ends prior vocal momentum
             return response("learner_turn", action="hold", mode="silence", binding=scope)
         # A trusted report that the current learner still has the floor suppresses
         # outstanding delivery too. No inference from raw audio or silence.
         if x.get("review", {}).get("floor") in {"student_active","unknown"}:
             self.used = True
+            self.state = dict(BASE)  # floor control, not inference from silence
             return response("learner_floor_not_released", action="hold", mode="silence", binding=scope)
         if self.used:
             return response("turn_already_processed")
@@ -483,6 +493,15 @@ class Engine:
                 return response("challenge_permission_already_used", action="hold", mode="silence", binding=scope)
             self._seal_challenge_ref(ref)
         mode, why = support_expression(mode, why, r)
+        # Same stable verified evidence can be acknowledged again without a fresh
+        # expressive boost. Do not change, reject or generate the approved words.
+        # This tracks approved advisor decisions, never proof of actual speech.
+        if mode == "specific_recognition":
+            ref=x["evidence_ref"]
+            if ref in self._recent_recognition_refs:
+                self._recent_recognition_refs.remove(ref)
+                mode,why="neutral","repeated_verified_recognition_restraint"
+            self._recent_recognition_refs.append(ref)
         if r.get("tone_request") == "plain":
             self.state = dict(BASE)  # no residual enthusiasm against an explicit request
             mode, why = "neutral", "ordinary_tone_requested"

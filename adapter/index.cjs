@@ -8,7 +8,7 @@
 const { spawn } = require("node:child_process");
 const { createInterface } = require("node:readline");
 const path = require("node:path");
-const VERSION = "0.1.6-rc.1";
+const VERSION = "0.1.7-rc.1";
 const {createHash}=require("node:crypto");
 const ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 const ACTION = new Set(["ignore","hold","retire","style_hint_only"]);

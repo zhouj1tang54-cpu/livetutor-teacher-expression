@@ -1,6 +1,10 @@
 # Teacher Expression Engine / 教师表达层
-**0.1.6-rc.1** — standalone local expression advice for already approved teaching content. MIT; upstream attribution preserved. The teaching model alone decides mathematical content, method, next action and final words. The host validates exact content, current generation, authorization, audio and board; this advisor only offers symbolic presentation hints, hold or review, never solves or authorizes playback.
-## 0.1.6 reverse-audit maintenance / 边界修复
+**0.1.7-rc.1** — standalone local expression advice for already approved teaching content. MIT; upstream attribution preserved. The teaching model alone decides mathematical content, method, next action and final words. The host validates exact content, current generation, authorization, audio and board; this advisor only offers symbolic presentation hints, hold or review, never solves or authorizes playback.
+## 0.1.7 continuity/appropriateness / 表达连续性
+- Trusted deliberate teacher wait or learner-floor hold ends the preceding expressive momentum at neutral. No inference from silence and no new floor-release rule.
+- Same recent immutable verified recognition reference gets restrained expression using the original neutral target and existing smoothing, rather than another affirmative expressive boost. Keeps exact approved content and math/voice gates; new verified reference can still receive specific recognition. Thirty-two recent references per problem, no raw learner or speech history.
+- Fixed tone, all existing style targets and numeric continuity coefficients unchanged. Local tests cover actual comparisons only; the generated blind-listening form has no audio or scores and is not actual listening.
+## Retained 0.1.6 reverse-audit maintenance / 边界修复
 - Rejected malformed or stale events no longer erase a valid segment preview. Ordered acknowledgments retire old advice even for a future scope queued before its open was observed; earlier preferences cannot invalidate a later queued plan. No Python teaching/affect rule or target changed.
 - Shutdown now waits for actual child close after a bounded grace/forced-stop cycle and returns a status. A sent signal is not proof of process exit. The existing host must still retire live audio independently.
 - New synthetic reverse-edge probes; host integration and blind-listening acceptance in [HOST-ACCEPTANCE](docs/HOST-ACCEPTANCE.md). Actual Windows/provider/classroom/learning results not claimed.

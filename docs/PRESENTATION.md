@@ -39,3 +39,6 @@ The adapter sends no speech, instructions, call IDs, speed, emotion labels or ve
 
 ## 0.1.5 optional extensions
 See [SEGMENTS.md](SEGMENTS.md) for pre-approved segment plans and feedback_seq. The original whole-content path stays available immediately for each independently approved streaming text/step; do not wait for a full response.
+
+## 0.1.7 continuity and anti-repetition
+Observable trusted controls, not a learner-psychology estimate. An actual deliberate teacher wait or trusted unreleased learner floor resets the previous vocal momentum; original waiting/consent state is unchanged. The same recent immutable verified recognition reference, if accepted in a separate current decision, can keep its unchanged approved sentence with neutral target and existing smoothing plus factual_restraint. Only the most recent 32 references for the actual topic/connection are remembered, not speech delivery or learner history; new verified evidence still receives specific recognition. Do not infer template repetition from a raw phrase or unstable reference. Do not use this descriptor to alter or regenerate the sentence. All initial values and smoothing coefficients remain unchanged.
