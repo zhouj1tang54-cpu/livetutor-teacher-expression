@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "epoch": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "cancel",
+            "close",
+            "problem_open",
+            "request_wait",
+            "resume",
+            "turn_open"
+          ]
+        },
+        "problem": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "problem_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "session": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "turn": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "epoch",
+        "kind",
+        "problem",
+        "problem_seq",
+        "seq",
+        "session",
+        "turn"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "act": {
+          "enum": [
+            "affirm_step",
+            "analogy",
+            "ask_method",
+            "clarify_view",
+            "correct_step",
+            "neutral",
+            "notice_relation",
+            "rephrase",
+            "revise_teacher",
+            "wait"
+          ]
+        },
+        "correctness": {
+          "enum": [
+            "unknown",
+            "correct",
+            "incorrect"
+          ]
+        },
+        "decision_ref": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "epoch": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "const": "decision"
+        },
+        "problem": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "problem_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "session": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "signals": {
+          "items": {
+            "enum": [
+              "asks_rephrase",
+              "asks_why",
+              "conditional_contrast",
+              "independent_step",
+              "invites_playfulness",
+              "requests_hint",
+              "self_try",
+              "student_confused",
+              "target_visible",
+              "teacher_error_verified",
+              "view_unclear"
+            ]
+          },
+          "maxItems": 11,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "turn": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "act",
+        "correctness",
+        "decision_ref",
+        "epoch",
+        "evidence_ref",
+        "kind",
+        "problem",
+        "problem_seq",
+        "seq",
+        "session",
+        "signals",
+        "turn"
+      ],
+      "type": "object"
+    }
+  ]
+}

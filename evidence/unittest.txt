@@ -1,0 +1,37 @@
+test_cli_invalid_does_not_echo_and_can_continue (test_cli.E2E.test_cli_invalid_does_not_echo_and_can_continue) ... ok
+test_cli_replay_deterministic (test_cli.E2E.test_cli_replay_deterministic) ... ok
+test_multiturn_actual_cli (test_cli.E2E.test_multiturn_actual_cli) ... ok
+test_closed_stays_closed (test_engine.Behavior.test_closed_stays_closed) ... ok
+test_continuity_and_decay (test_engine.Behavior.test_continuity_and_decay) ... ok
+test_deterministic_bounded_style (test_engine.Behavior.test_deterministic_bounded_style) ... ok
+test_dont_fake_suspense (test_engine.Behavior.test_dont_fake_suspense) ... ok
+test_eight_styles (test_engine.Behavior.test_eight_styles) ... ok
+test_explicit_wait_until_new_turn_and_resume (test_engine.Behavior.test_explicit_wait_until_new_turn_and_resume) ... ok
+test_fixed_baseline_same_gates_not_same_colors (test_engine.Behavior.test_fixed_baseline_same_gates_not_same_colors) ... ok
+test_interrupt_instant_and_tombstone (test_engine.Behavior.test_interrupt_instant_and_tombstone) ... ok
+test_invalid_and_unknown_fields_fail_closed_without_echo (test_engine.Behavior.test_invalid_and_unknown_fields_fail_closed_without_echo) ... ok
+test_late_current_self_try_holds_and_persists_without_replaying (test_engine.Behavior.test_late_current_self_try_holds_and_persists_without_replaying) ... ok
+test_late_interrupt_same_scope_wins_once (test_engine.Behavior.test_late_interrupt_same_scope_wins_once) ... ok
+test_late_wait_other_turn_problem_or_cancelled_ignored (test_engine.Behavior.test_late_wait_other_turn_problem_or_cancelled_ignored) ... ok
+test_no_empty_praise (test_engine.Behavior.test_no_empty_praise) ... ok
+test_no_forced_performance (test_engine.Behavior.test_no_forced_performance) ... ok
+test_no_output_content_or_permission (test_engine.Behavior.test_no_output_content_or_permission) ... ok
+test_no_teasing (test_engine.Behavior.test_no_teasing) ... ok
+test_not_confessed_without_evidence (test_engine.Behavior.test_not_confessed_without_evidence) ... ok
+test_old_cancel_does_not_mute_next_turn (test_engine.Behavior.test_old_cancel_does_not_mute_next_turn) ... ok
+test_old_problem_cannot_reopen (test_engine.Behavior.test_old_problem_cannot_reopen) ... ok
+test_one_turn_one_hint (test_engine.Behavior.test_one_turn_one_hint) ... ok
+test_repair_without_guessing (test_engine.Behavior.test_repair_without_guessing) ... ok
+test_same_seq_modified (test_engine.Behavior.test_same_seq_modified) ... ok
+test_self_try_overrides_everything (test_engine.Behavior.test_self_try_overrides_everything) ... ok
+test_session_bind_constructor (test_engine.Behavior.test_session_bind_constructor) ... ok
+test_teacher_error_priority (test_engine.Behavior.test_teacher_error_priority) ... ok
+test_teacher_wait_does_not_prevent_next_turn (test_engine.Behavior.test_teacher_wait_does_not_prevent_next_turn) ... ok
+test_uncertain_not_praised_or_corrected (test_engine.Behavior.test_uncertain_not_praised_or_corrected) ... ok
+test_wait_survives_problem_change (test_engine.Behavior.test_wait_survives_problem_change) ... ok
+test_wrong_scope_does_not_advance_watermark (test_engine.Behavior.test_wrong_scope_does_not_advance_watermark) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.257s
+
+OK

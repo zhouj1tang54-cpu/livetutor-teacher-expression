@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "prosody_hint": {
+            "type": "null"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "action": {
+            "const": "style_hint_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "binding": {
+            "additionalProperties": false,
+            "properties": {
+              "decision_ref": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "epoch": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "problem": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "problem_seq": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "seq": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "session": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "turn": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "decision_ref",
+              "epoch",
+              "problem",
+              "problem_seq",
+              "seq",
+              "session",
+              "turn"
+            ],
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "neutral",
+              "curiosity",
+              "discovery_pause",
+              "specific_recognition",
+              "patient",
+              "careful_correction",
+              "own_mistake",
+              "gentle_humor"
+            ]
+          },
+          "prosody_hint": {
+            "additionalProperties": false,
+            "properties": {
+              "delivery": {
+                "additionalProperties": false,
+                "properties": {
+                  "energy": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "warmth": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "energy",
+                  "warmth"
+                ],
+                "type": "object"
+              },
+              "emphasis": {
+                "enum": [
+                  "analogy",
+                  "contrast",
+                  "none",
+                  "one_step",
+                  "question_focus",
+                  "teacher_revision",
+                  "verified_difference",
+                  "verified_step"
+                ]
+              },
+              "pace": {
+                "enum": [
+                  "measured",
+                  "natural",
+                  "slightly_slower"
+                ]
+              },
+              "pause": {
+                "enum": [
+                  "after_question",
+                  "before_key_relation",
+                  "between_clauses",
+                  "brief",
+                  "natural"
+                ]
+              }
+            },
+            "required": [
+              "delivery",
+              "emphasis",
+              "pace",
+              "pause"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "hold"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "silence"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "ignore",
+              "retire"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "action": {
+      "enum": [
+        "ignore",
+        "retire",
+        "hold",
+        "style_hint_only"
+      ]
+    },
+    "binding": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "epoch": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "problem": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem_seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "session": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "turn": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "epoch",
+            "problem",
+            "problem_seq",
+            "seq",
+            "session",
+            "turn"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "decision_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "epoch": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "problem": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem_seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "session": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "turn": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "decision_ref",
+            "epoch",
+            "problem",
+            "problem_seq",
+            "seq",
+            "session",
+            "turn"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        null,
+        "silence",
+        "neutral",
+        "curiosity",
+        "discovery_pause",
+        "specific_recognition",
+        "patient",
+        "careful_correction",
+        "own_mistake",
+        "gentle_humor"
+      ]
+    },
+    "prosody_hint": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "delivery": {
+              "additionalProperties": false,
+              "properties": {
+                "energy": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "warmth": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "energy",
+                "warmth"
+              ],
+              "type": "object"
+            },
+            "emphasis": {
+              "enum": [
+                "analogy",
+                "contrast",
+                "none",
+                "one_step",
+                "question_focus",
+                "teacher_revision",
+                "verified_difference",
+                "verified_step"
+              ]
+            },
+            "pace": {
+              "enum": [
+                "measured",
+                "natural",
+                "slightly_slower"
+              ]
+            },
+            "pause": {
+              "enum": [
+                "after_question",
+                "before_key_relation",
+                "between_clauses",
+                "brief",
+                "natural"
+              ]
+            }
+          },
+          "required": [
+            "delivery",
+            "emphasis",
+            "pace",
+            "pause"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "version": {
+      "const": "0.1.0-rc.1"
+    }
+  },
+  "required": [
+    "action",
+    "binding",
+    "mode",
+    "prosody_hint",
+    "reason",
+    "version"
+  ],
+  "type": "object"
+}
