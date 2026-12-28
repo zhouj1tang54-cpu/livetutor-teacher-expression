@@ -17,8 +17,9 @@ def main():
     p.add_argument("session")
     p.add_argument("epoch", type=int)
     p.add_argument("--fixed-tone", action="store_true", help="same guards; all allowed styles ordinary")
+    p.add_argument("--require-review", action="store_true", help="hold unreviewed teaching actions")
     args = p.parse_args()
-    engine = Engine(args.session, args.epoch, fixed_tone=args.fixed_tone)
+    engine = Engine(args.session, args.epoch, fixed_tone=args.fixed_tone, require_review=args.require_review)
     for line in sys.stdin:
         try:
             if len(line) > 8192:

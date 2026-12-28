@@ -1,18 +1,18 @@
 """A single owner invokes one Engine per live connection, serially."""
 import re
 
-VERSION = "0.1.0-rc.1"
+VERSION = "0.1.3-rc.1"
 BASE = {"warmth": .5, "energy": .5}
 # Mode -> desired warmth/energy, preferred pace, emphasis on authorized words, pauses.
 STYLES = {
     "neutral": (.50, .50, "natural", "none", "natural"),
-    "curiosity": (.63, .56, "natural", "question_focus", "after_question"),
+    "curiosity": (.63, .52, "natural", "question_focus", "after_question"),
     "discovery_pause": (.57, .50, "measured", "contrast", "before_key_relation"),
-    "specific_recognition": (.72, .63, "natural", "verified_step", "natural"),
+    "specific_recognition": (.68, .55, "natural", "verified_step", "natural"),
     "patient": (.72, .37, "slightly_slower", "one_step", "between_clauses"),
     "careful_correction": (.54, .41, "measured", "verified_difference", "between_clauses"),
     "own_mistake": (.61, .42, "measured", "teacher_revision", "between_clauses"),
-    "gentle_humor": (.67, .59, "natural", "analogy", "brief"),
+    "gentle_humor": (.62, .51, "natural", "analogy", "brief"),
 }
 KINDS = {"problem_open", "turn_open", "cancel", "request_wait", "resume", "decision", "close"}
 ACTS = {"neutral", "ask_method", "notice_relation", "affirm_step", "rephrase", "correct_step",
@@ -22,6 +22,36 @@ SIGNALS = {"asks_why", "requests_hint", "asks_rephrase", "independent_step", "ta
            "view_unclear", "conditional_contrast"}
 COMMON = {"session", "epoch", "problem", "problem_seq", "turn", "seq", "kind"}
 DECISION = {"decision_ref", "act", "signals", "correctness", "evidence_ref"}
+# Trusted host's closed-plan review, not a text classifier or a model instruction.
+# Ordinary authorized exchanges can stay on the legacy neutral path.
+REVIEW_ENUMS = {
+    "floor": {"teacher_turn", "student_active", "unknown"},
+    "need": {"ordinary", "reason_missing", "reason_given", "blocked", "direct_help"},
+    "scope": {"clear", "unresolved"},
+    "move": {"plain_statement", "one_question", "cue_then_yield", "local_feedback",
+             "whole_answer_feedback", "one_step_explanation", "specific_difference",
+             "own_correction", "object_analogy", "clarify_only", "wait", "optional_challenge"},
+    "content_check": {"ok", "unverified", "pressure", "person_label", "spoiler",
+                      "math_conflict", "person_humor"},
+    "tone_request": {"normal", "plain"},
+}
+REVIEW_KEYS = set(REVIEW_ENUMS) | {"review_ref", "for_decision"}
+# Optional additional review facts. These are host-verified observations/permissions,
+# not personality scores, inferred emotion, or autonomous teaching instructions.
+SUPPORT_ENUMS = {
+    "observation": {"none", "self_blame_said", "frustration_said", "alternate_method_proposed", "repeated_error_verified"},
+    "strategy": {"ordinary", "acknowledge_and_one_step", "explore_alternate", "diagnose_one_blocker", "optional_challenge"},
+    "challenge_permission": {"none", "invited", "declined", "withdrawn"},
+    "prerequisites": {"not_applicable", "unknown", "verified"},
+}
+SUPPORT_KEYS = set(SUPPORT_ENUMS) | {"observation_ref", "permission_ref"}
+EXPLICIT_DIFFICULTY = {"self_blame_said", "frustration_said"}
+TEACHING_MOVES = {
+    "ask_method": "one_question", "notice_relation": "cue_then_yield",
+    "affirm_step": "local_feedback", "rephrase": "one_step_explanation",
+    "correct_step": "specific_difference", "revise_teacher": "own_correction",
+    "analogy": "object_analogy", "clarify_view": "clarify_only",
+}
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\Z", re.ASCII)
 
 def ident(x):
@@ -30,11 +60,24 @@ def ident(x):
 def integer(x):
     return type(x) is int and 1 <= x <= 2**53 - 1
 
+def valid_support(l):
+    return (type(l) is dict and l.keys() == SUPPORT_KEYS
+            and all(type(l[k]) is str and l[k] in allowed for k, allowed in SUPPORT_ENUMS.items())
+            and ((l["observation_ref"] is None) if l["observation"] == "none" else ident(l["observation_ref"]))
+            and ((l["permission_ref"] is None) if l["challenge_permission"] == "none" else ident(l["permission_ref"])))
+
+def valid_review(r, decision_ref):
+    return (type(r) is dict and (r.keys() == REVIEW_KEYS or r.keys() == REVIEW_KEYS | {"support"})
+            and ident(r["review_ref"]) and ident(r["for_decision"]) and r["for_decision"] == decision_ref
+            and all(type(r[k]) is str and r[k] in allowed for k, allowed in REVIEW_ENUMS.items())
+            and ("support" not in r or valid_support(r["support"])))
+
 def valid(x):
     if type(x) is not dict or type(x.get("kind")) is not str or x["kind"] not in KINDS:
         return False
     decision = x["kind"] == "decision"
-    if x.keys() != (COMMON | (DECISION if decision else set())):
+    required = COMMON | (DECISION if decision else set())
+    if x.keys() != required and (not decision or x.keys() != required | {"review"}):
         return False
     if not (all(ident(x[k]) for k in ("session", "problem"))
             and all(integer(x[k]) for k in ("epoch", "problem_seq", "turn", "seq"))):
@@ -47,7 +90,8 @@ def valid(x):
             and type(x["act"]) is str and x["act"] in ACTS
             and type(x["correctness"]) is str and x["correctness"] in {"unknown", "correct", "incorrect"}
             and type(s) is list and len(s) <= len(SIGNALS) and all(type(f) is str and f in SIGNALS for f in s)
-            and len(set(s)) == len(s))
+            and len(set(s)) == len(s)
+            and ("review" not in x or valid_review(x["review"], x["decision_ref"])))
 
 def response(reason, *, action="ignore", mode=None, binding=None, hint=None):
     return {"version": VERSION, "action": action, "mode": mode, "reason": reason,
@@ -73,6 +117,8 @@ def choose(x):
         return (("specific_recognition", "one_verified_independent_step") if
                 correct == "correct" and ref and "independent_step" in signs
                 else (None, "unsupported_praise"))
+    if act in {"ask_method", "notice_relation"} and "asks_rephrase" in signs:
+        return None, "explicit_rephrase_conflicts_with_probing"
     if act == "rephrase":
         return "patient", "one_step_at_a_time"
     if act == "ask_method":
@@ -84,17 +130,101 @@ def choose(x):
         return "gentle_humor", "opted_in_object_analogy"
     return "neutral", "ordinary_delivery"
 
+def support_guard(x, r):
+    """Observe the reviewed plan, never choose a new math action or classify a learner."""
+    l, act = r.get("support"), x["act"]
+    if l is None:
+        return "challenge_review_required" if r["move"] == "optional_challenge" else None
+    obs, strategy = l["observation"], l["strategy"]
+    if strategy == "optional_challenge" or r["move"] == "optional_challenge":
+        if strategy != "optional_challenge" or r["move"] != "optional_challenge" or act != "ask_method":
+            return "challenge_plan_conflict"
+        if l["challenge_permission"] != "invited":
+            return "challenge_not_invited"
+        if l["prerequisites"] != "verified" or not x["evidence_ref"]:
+            return "challenge_prerequisites_unverified"
+        if (obs in EXPLICIT_DIFFICULTY | {"repeated_error_verified"} or x["correctness"] == "incorrect"
+                or {"student_confused", "asks_rephrase"} & set(x["signals"])):
+            return "challenge_conflicts_with_feedback"
+        return None
+    if strategy == "acknowledge_and_one_step" and (
+            obs not in EXPLICIT_DIFFICULTY or act not in {"neutral","rephrase","clarify_view","correct_step","revise_teacher"}):
+        return "support_plan_conflict"
+    if strategy == "explore_alternate" and (
+            obs != "alternate_method_proposed" or act not in {"ask_method","notice_relation"}):
+        return "support_plan_conflict"
+    if strategy == "diagnose_one_blocker" and (
+            obs not in EXPLICIT_DIFFICULTY | {"repeated_error_verified"}
+            or act not in {"ask_method","rephrase","correct_step","clarify_view"}):
+        return "support_plan_conflict"
+    if obs in EXPLICIT_DIFFICULTY and act in {"ask_method","notice_relation","analogy"} and strategy != "diagnose_one_blocker":
+        return "acknowledge_feedback_before_probing"
+    if obs == "repeated_error_verified" and act in {"ask_method","notice_relation","correct_step","rephrase"} and strategy != "diagnose_one_blocker":
+        return "repeated_error_requires_new_plan"
+    return None
+
+def support_expression(mode, why, r):
+    """Reuse existing colors; all previous mathematical and control guards have run."""
+    strategy = r.get("support", {}).get("strategy")
+    if strategy == "acknowledge_and_one_step" and mode in {"neutral","patient"}:
+        return "patient", "acknowledge_explicit_feedback"
+    if strategy == "explore_alternate" and mode == "curiosity":
+        return mode, "explore_student_method"
+    if strategy == "diagnose_one_blocker" and mode in {"curiosity","patient","careful_correction"}:
+        return mode, "locate_one_blocker"
+    if strategy == "optional_challenge" and mode == "curiosity":
+        return mode, "optional_invited_challenge"
+    return mode, why
+
+def review_guard(x, require_review):
+    """Returns hold reason or None. Never creates/changes content; trusted facts only."""
+    r, act = x.get("review"), x["act"]
+    if r is None:
+        if require_review and act in TEACHING_MOVES:
+            return "teaching_review_required"
+        return None
+    if r["floor"] != "teacher_turn":
+        return "learner_floor_not_released"
+    if r["content_check"] != "ok":
+        return "content_review_requires_replan"
+    if r["scope"] == "unresolved" and act != "clarify_view":
+        return "math_scope_unresolved"
+    if act == "neutral" and r["move"] != "plain_statement":
+        return "neutral_move_conflict"
+    if act in TEACHING_MOVES and r["move"] != TEACHING_MOVES[act] and not (
+            act == "ask_method" and r["move"] == "optional_challenge"):
+        return "teaching_move_conflict"
+    if act in {"ask_method", "notice_relation"} and r["need"] in {"reason_given","blocked","direct_help"}:
+        return "probing_no_longer_appropriate"
+    if act == "notice_relation" and not (x["evidence_ref"] and
+            {"target_visible","conditional_contrast"} <= set(x["signals"])):
+        return "discovery_evidence_missing"
+    return support_guard(x, r)
+
 class Engine:
     """Ephemeral host-bound session. No raw text. Serial calls, not thread-safe."""
-    def __init__(self, session, epoch, *, fixed_tone=False):
-        if not ident(session) or not integer(epoch) or type(fixed_tone) is not bool:
+    def __init__(self, session, epoch, *, fixed_tone=False, require_review=False):
+        if not ident(session) or not integer(epoch) or type(fixed_tone) is not bool or type(require_review) is not bool:
             raise ValueError("invalid session binding")
         self.session, self.epoch, self.fixed_tone = session, epoch, fixed_tone
+        self.require_review = require_review
         self.problem = None
         self.problem_seq = self.turn = self.last = 0
         self.cancelled = self.waiting = self.used = self.closed = False
         self.state = dict(BASE)
         self.wait_started = None
+        # Ephemeral per-connection consumption/revocation only. New user consent,
+        # not stored profile preferences, is required for another challenge.
+        self._sealed_challenge_refs = set()
+        self._challenge_capacity_exhausted = False
+
+    def _seal_challenge_ref(self, ref):
+        if ref in self._sealed_challenge_refs:
+            return
+        if len(self._sealed_challenge_refs) >= 256:
+            self._challenge_capacity_exhausted = True
+            return
+        self._sealed_challenge_refs.add(ref)
 
     def handle(self, x):
         if not valid(x):
@@ -165,15 +295,43 @@ class Engine:
             self.waiting = True
             self.state = dict(BASE)
         scope["decision_ref"] = x["decision_ref"]
+        # Accept revocation only from a structurally valid current decision.
+        support = x.get("review", {}).get("support", {})
+        if support.get("challenge_permission") in {"declined", "withdrawn"}:
+            self._seal_challenge_ref(support["permission_ref"])
         if self.waiting or x["act"] == "wait":
             self.used = True
             return response("learner_turn", action="hold", mode="silence", binding=scope)
+        # A trusted report that the current learner still has the floor suppresses
+        # outstanding delivery too. No inference from raw audio or silence.
+        if x.get("review", {}).get("floor") in {"student_active","unknown"}:
+            self.used = True
+            return response("learner_floor_not_released", action="hold", mode="silence", binding=scope)
         if self.used:
             return response("turn_already_processed")
+        guard = review_guard(x, self.require_review)
+        if guard is not None:
+            self.used = True
+            return response(guard, action="hold", mode="silence", binding=scope)
         mode, why = choose(x)
         self.used = True
         if mode is None:
             return response(why, action="hold", mode="silence", binding=scope)
+        r = x.get("review", {})
+        if support.get("strategy") == "optional_challenge":
+            ref = support["permission_ref"]
+            if self._challenge_capacity_exhausted or len(self._sealed_challenge_refs) >= 256 and ref not in self._sealed_challenge_refs:
+                return response("challenge_reference_capacity", action="hold", mode="silence", binding=scope)
+            if ref in self._sealed_challenge_refs:
+                return response("challenge_permission_already_used", action="hold", mode="silence", binding=scope)
+            self._seal_challenge_ref(ref)
+        mode, why = support_expression(mode, why, r)
+        if r.get("tone_request") == "plain":
+            self.state = dict(BASE)  # no residual enthusiasm against an explicit request
+            mode, why = "neutral", "ordinary_tone_requested"
+        elif mode == "gentle_humor" and r.get("need") in {"blocked","direct_help"}:
+            self.state = dict(BASE)
+            mode, why = "neutral", "plain_during_help"
         if self.fixed_tone:
             mode, why = "neutral", "fixed_tone_comparison"
         warmth, energy, pace, emph, pause = STYLES[mode]

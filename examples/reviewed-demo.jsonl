@@ -1,0 +1,11 @@
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":1,"kind":"problem_open","seq":1}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":1,"kind":"decision","seq":2,"decision_ref":"d2","act":"neutral","signals":[],"correctness":"unknown","evidence_ref":null}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":2,"kind":"turn_open","seq":3}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":2,"kind":"decision","seq":4,"decision_ref":"d4","act":"ask_method","signals":[],"correctness":"unknown","evidence_ref":null,"review":{"review_ref":"r4","for_decision":"d4","floor":"teacher_turn","need":"reason_missing","scope":"clear","move":"one_question","content_check":"ok","tone_request":"normal"}}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":2,"kind":"request_wait","seq":5}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":3,"kind":"turn_open","seq":6}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":3,"kind":"decision","seq":7,"decision_ref":"d7","act":"neutral","signals":[],"correctness":"unknown","evidence_ref":null}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":3,"kind":"resume","seq":8}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":4,"kind":"turn_open","seq":9}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":4,"kind":"decision","seq":10,"decision_ref":"d10","act":"rephrase","signals":[],"correctness":"unknown","evidence_ref":null,"review":{"review_ref":"r10","for_decision":"d10","floor":"teacher_turn","need":"ordinary","scope":"clear","move":"one_step_explanation","content_check":"ok","tone_request":"plain"}}
+{"session":"review-example","epoch":1,"problem":"Q1","problem_seq":1,"turn":4,"kind":"close","seq":11}
