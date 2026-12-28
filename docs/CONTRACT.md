@@ -1,4 +1,4 @@
-# 宿主契约 v0.1.3-rc.1（输出结构、目标值不变；扩展可选可信观察）
+# 宿主契约 v0.1.4-rc.1（保留旧输出；可选新增内容身份与表达偏好）
 [输入 JSON Schema](../schemas/input.schema.json) · [输出 JSON Schema](../schemas/output.schema.json)，JSONL 每行一个消息。schema 描述形状，不代替语义验收。运行时无任何第三方依赖。`docs/make_schemas.py` 可用同版本枚举再生成。
 ## 来源与身份
 每个真实连接由宿主分配非个人 `session` + 递增 `epoch`，只对应一个 Engine 实例。宿主机按因果顺序串行分发，生命周期来自可信会话控制面，**不接受模型、浏览器任意客户端直接伪造控制事件**。传入不透明 ID，不填姓名或邮箱。不支持多线程共享一个实例、断点持久化、跨进程排他或凭据验证。重启时一定换 epoch 并废弃旧请求。ID 不能充当用户身份认证。
@@ -27,3 +27,6 @@
 
 ## 0.1.3新增的可选支持计划
 见 [SUPPORT.md](SUPPORT.md)。旧review无需改字段；已邀挑战需要新move和support，已消费或撤回的同邀请引用不能在下一轮重放。Node标准库进程适配器见 [NODE-ADAPTER.md](NODE-ADAPTER.md)。
+
+## 0.1.4新增但不强制旧调用
+见 [PRESENTATION.md](PRESENTATION.md)：已批准内容身份、同字节表达建议、明确host_review/respect_wait分流，以及本连接四项可撤回表达偏好。没有正文、教学决定生成权或真实播放授权。Node 接入和失败/恢复见 [NODE-ADAPTER.md](NODE-ADAPTER.md)。

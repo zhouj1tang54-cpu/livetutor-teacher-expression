@@ -1,29 +1,31 @@
-# Local Node host adapter (no external services)
-Python 3.8+ standard library, Node 18+ standard library; tested with Python 3.12 and Node 24 on Linux. Nothing to install from npm or pip. A persistent local Python child accepts JSONL. No API credentials or model calls are needed. 
-## Run the smoke and failure-path tests
+# Standalone local Node → Python presentation advisor
+Node 18+ and Python 3.8+ standard libraries. Tested on Linux Node24/Python3.12; Windows actual host still needs its own smoke test. No pip/npm package, model, network, or voice provider required.
+## Run
     python3 -m unittest discover -s tests -v
     node adapter/test-host.cjs
-On Windows, set PYTHON to the actual python.exe path if python3 is not available; in the Node constructor pass python (one executable path, no shell command). Test-host skips POSIX-specific SIGSTOP cases on Windows; the actual host OS must be tested before production use.
-## JavaScript use
-    const {TeacherExpressionAdapter}=require("./adapter/index.cjs");
-    const advisor=new TeacherExpressionAdapter({
-      session:"demo",epoch:1,python:"python3",requireReview:true,
-      timeoutMs:1500,maxQueue:8
-    });
-    const base={session:"demo",epoch:1,problem:"p1",problem_seq:1,turn:1};
-    await advisor.submit({...base,seq:1,kind:"problem_open"});
-    const decision={...base,seq:2,kind:"decision",decision_ref:"approved-read",
-      act:"neutral",signals:[],correctness:"unknown",evidence_ref:null};
-    const result=await advisor.submit(decision);
-    // If result.status !== 'ok', no expression advice is usable.
-    // A style_hint_only is NOT permission to play. Verify the existing host gate
-    // and current text/board/turn/speaker again before independently authorized delivery.
-    await advisor.submit({...base,seq:3,kind:"close"});
-    await advisor.shutdown();
-Wrap await in an async function or ESM as appropriate. See adapter/test-host.cjs for full strict reviewed decision, explicitly invited challenge, wait/turn/resume, cancel, close, real child termination, missing executable, queue, stale response injection and timer test. Core CLI remains: python3 -m teacher_expression SESSION EPOCH --require-review. The adapter defaults strict; legacy core callers may choose non-strict if not ready. Reviewed teaching requires an already verified host review with exact for_decision binding. Normal authorized neutral interactions (reading a known problem, ordinary confirmation) are not forced to carry that review. Do not disguise new teaching as neutral.
-## Contract with existing real-time coordinator (adapter is not it)
-- Start one process per live connection epoch and serialize scoped events. Use reliable monotonically increasing host seq; problem/turn/session/epoch must come from the current owner, not the model. Send problem_open/turn_open before their decisions. The host independently binds approved exact text, math evidence and board timeline. Advisor output contains no spoken text, audio, drawing command or authorization.
-- **At interrupt/request_wait, stop the current output/unfinished board locally immediately through existing control plane.** Do not wait for the Python queue. Then submit cancel or request_wait bound to the actual active generation to synchronize the advisor. Preserve explicit wait across turns; only new explicit resume allows help. Guard old and late responses at the real output boundary again. 
-- The adapter queues at most maxQueue, checks response binding, version and closed structure. A timeout, malformed/unsolicited response, queue overflow, broken I/O or child disconnect returns status=unavailable, advice=null; stops the worker and never auto-restarts/replays. Use no raw advisor response as permission. Host may hold/replan in background, or independently deliver ordinary already-authorized neutral communication if its existing teaching/math/wait/interrupt gates still allow; do not bypass controls because the advisory module failed.
-- When connection ends, host retires output, submits close for that generation if appropriate, calls shutdown and creates a fresh connection epoch only if the host reopens. No persisted private state; the local child owns only bounded ephemeral expression and one-time consent references.
-- Adapter and core interface verified with a local substitute, not any existing speech/vision/board provider SDK, not production audio. Real host interface mappings, provider-supported prosody controls, true latency and output timing still require separate integration verification on the target system. Do not send invented prosody fields into the speech API or interpolate them into reviewed text.
+    node adapter/test-presentation.cjs
+    node adapter/benchmark-local.cjs
+The last command is a local two-child-process, two-connection round-trip benchmark (250 turns each), not real provider or teaching latency. Set PYTHON to the chosen Python executable if needed. POSIX-specific simulated child-stall tests skip on Windows.
+## Explicitly approved content (host example)
+    const {TeacherExpressionAdapter,bindApprovedContent,matchesReviewedContent,adviceRoute}=require("./adapter/index.cjs");
+    const a=new TeacherExpressionAdapter({session:"demo",epoch:1,python:"python3",requireReview:true});
+    const base={session:"demo",epoch:1,problem:"p",problem_seq:1,turn:1};
+    await a.submit({...base,seq:1,kind:"problem_open"});
+    // The actual host/teaching model has ALREADY approved the exact spoken bytes.
+    const text="题目先读这一行。";
+    const d=bindApprovedContent({...base,seq:2,kind:"decision",decision_ref:"approved-read",act:"neutral",signals:[],correctness:"unknown",evidence_ref:null},text,"text-ref","ordinary_host_approved");
+    const result=await a.submit(d);
+    const route=adviceRoute(result);
+    const identityOnly=matchesReviewedContent(result,d,text);
+    // identityOnly is NOT permission to speak, teach, or draw.
+    // Host MUST compare against actual current turn/generation and its existing live permission gate.
+    // Use the exact approved bytes only. If identity fails, never use that advice for changed content.
+    await a.submit({...base,seq:3,kind:"close"});
+    await a.shutdown();
+Wrap await in an async function or ESM. For other teaching actions, include the existing verified review and approval_source=deepseek_approved, and set ordinary neutral source only for already approved normal reading/reply. The helper hashes text locally; raw words never enter the module's JSONL.
+## Existing host owns live control
+- One process per session/epoch; serialize trusted current IDs and use one host-owned seq generator. Bind exact reviewed content, math and board context at the host. A new expression preference event updates bounded local style state, but cannot grant the floor or a new teaching action. 
+- **Interrupt, wait, cancel and speaker authorization must act immediately in the existing host**, independently of Python, which receives corresponding events to retire/synchronize its advisory state. Always recheck the actual active generation, permission, approved content identity and clock before the existing output gate. A valid hash alone is never a playback decision.
+- host_review tells the host/teaching model that its expression proposal needs review. It does not choose new math content or set an automatic retry. No forced extra API request: use existing approved/control path; if real rewording needed, only the teaching model can approve it and bind a new current decision/hash. Respect_wait means do not speak, await actual release. Legacy style remains a hint and ordinary read/reply is not blocked by missing new presentation metadata. Advisor unavailable means no advice: host should use existing authorized ordinary neutral only when all existing gates permit it, otherwise hold or re-plan under its own teaching logic.
+- Adapter checks closed output structure, version, response binding, exactly matching content identity, and expected route. Queue bounded; timeouts, malformed/foreign response, overflow, disconnect or worker error fail closed and retire the local process. No automatic restart/replay. To recover, the host explicitly opens a new connection epoch, creates a new adapter, and re-establishes its own active problem, authorized text and review. Preferences start at default, stale output cannot match a new epoch.
+- Normal end: retire host output, submit close to current advisor, call shutdown. The actual classroom must implement these trusted event mappings through its existing coordinator. No production integration or vendor authentication in this package. Real vendor capability and prosody calibration are a separate concern (see PRESENTATION.md).

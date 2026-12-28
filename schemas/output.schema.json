@@ -3,25 +3,31 @@
   "additionalProperties": false,
   "allOf": [
     {
-      "else": {
-        "properties": {
-          "prosody_hint": {
-            "type": "null"
-          }
-        }
-      },
       "if": {
-        "properties": {
-          "action": {
-            "const": "style_hint_only"
-          }
-        }
+        "required": [
+          "expression_advice"
+        ]
       },
       "then": {
         "properties": {
           "binding": {
             "additionalProperties": false,
             "properties": {
+              "approval_source": {
+                "enum": [
+                  "deepseek_approved",
+                  "ordinary_host_approved"
+                ]
+              },
+              "content_ref": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "content_sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
               "decision_ref": {
                 "maxLength": 64,
                 "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
@@ -59,6 +65,9 @@
               }
             },
             "required": [
+              "approval_source",
+              "content_ref",
+              "content_sha256",
               "decision_ref",
               "epoch",
               "problem",
@@ -68,6 +77,227 @@
               "turn"
             ],
             "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "binding": {
+            "additionalProperties": false,
+            "properties": {
+              "approval_source": {
+                "enum": [
+                  "deepseek_approved",
+                  "ordinary_host_approved"
+                ]
+              },
+              "content_ref": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "content_sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              "decision_ref": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "epoch": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "problem": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "problem_seq": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "seq": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "session": {
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                "type": "string"
+              },
+              "turn": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "approval_source",
+              "content_ref",
+              "content_sha256",
+              "decision_ref",
+              "epoch",
+              "problem",
+              "problem_seq",
+              "seq",
+              "session",
+              "turn"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "expression_advice"
+        ]
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "prosody_hint": {
+            "type": "null"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "action": {
+            "const": "style_hint_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "binding": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "decision_ref",
+                  "epoch",
+                  "problem",
+                  "problem_seq",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "approval_source": {
+                    "enum": [
+                      "deepseek_approved",
+                      "ordinary_host_approved"
+                    ]
+                  },
+                  "content_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "content_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  "decision_ref": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "epoch": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "problem": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "problem_seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "seq": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "session": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+                    "type": "string"
+                  },
+                  "turn": {
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "approval_source",
+                  "content_ref",
+                  "content_sha256",
+                  "decision_ref",
+                  "epoch",
+                  "problem",
+                  "problem_seq",
+                  "seq",
+                  "session",
+                  "turn"
+                ],
+                "type": "object"
+              }
+            ]
           },
           "mode": {
             "enum": [
@@ -287,8 +517,129 @@
             "turn"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "approval_source": {
+              "enum": [
+                "deepseek_approved",
+                "ordinary_host_approved"
+              ]
+            },
+            "content_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "content_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "decision_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "epoch": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "problem": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "problem_seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "session": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "turn": {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "approval_source",
+            "content_ref",
+            "content_sha256",
+            "decision_ref",
+            "epoch",
+            "problem",
+            "problem_seq",
+            "seq",
+            "session",
+            "turn"
+          ],
+          "type": "object"
         }
       ]
+    },
+    "expression_advice": {
+      "additionalProperties": false,
+      "properties": {
+        "automatic_retry": {
+          "const": false
+        },
+        "feedback": {
+          "enum": [
+            null,
+            "specific_if_verified",
+            "factual_restraint"
+          ]
+        },
+        "playback_authorization": {
+          "const": false
+        },
+        "rewrite_requires_deepseek_confirmation": {
+          "const": true
+        },
+        "route": {
+          "enum": [
+            "same_approved_content",
+            "respect_wait",
+            "host_review"
+          ]
+        },
+        "tone": {
+          "enum": [
+            null,
+            "default",
+            "plain",
+            "light"
+          ]
+        },
+        "wording": {
+          "enum": [
+            null,
+            "natural_spoken",
+            "concise_direct"
+          ]
+        }
+      },
+      "required": [
+        "automatic_retry",
+        "feedback",
+        "playback_authorization",
+        "rewrite_requires_deepseek_confirmation",
+        "route",
+        "tone",
+        "wording"
+      ],
+      "type": "object"
     },
     "mode": {
       "enum": [
@@ -375,7 +726,7 @@
       "type": "string"
     },
     "version": {
-      "const": "0.1.3-rc.1"
+      "const": "0.1.4-rc.1"
     }
   },
   "required": [

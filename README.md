@@ -1,23 +1,20 @@
 # Teacher Expression Engine / 教师表达层
-**0.1.3-rc.1** — local, standalone expression advice for a trusted teaching host. MIT with upstream attribution in NOTICE.md and LICENSES.
-This is not a solver, an emotion detector, a voice generator, or a permission gate. It consumes scoped reviewed teaching actions and facts; it returns expression hints, hold, retire or ignore. The teaching host independently validates exact math, content, speaker, board and playback authorization. No real model or speech endpoint is contacted.
+**0.1.4-rc.1** — standalone local advice for expression of already approved teaching content. MIT, original upstream attribution retained.
+The teaching model alone decides math, teaching method, explanation, next action and exact approved words. The advisor only suggests symbolic presentation, hold or review. It is not a solver, rewriter, voice/psychology detector, model, TTS, or playback authorization. No actual provider calls.
 ## What's new
-- Explicit student feedback (self-critical/frustrated statements, alternate methods, repeated verified errors) can inform reviewed one-step support, exploration or diagnosis. No mind-reading, labels or automatic lesson content.
-- Optional challenge needs current explicit invitation and verified prerequisite evidence. The invitation reference is used once; declined/withdrawn refs cannot return across turns. No stored user profile. 
-- Reuses original expression modes, values, continuity, strict math evidence gates and wait/cancel controls. Normal already-authorized reading/reply remains available. 
-- Includes zero-npm-dependency Node→Python JSONL adapter with actual process lifecycle, response identity and failure safety tests.
-## Quick start
+- Optional exact UTF-8 approved-content identity, matched to the current decision. The Node host helper checks bytes/identifiers; never accepts changed math as the same approved sentence. Any rewrite needs the teaching model's confirmation through the host.
+- Distinguishes a learner's wait from a proposal needing host review. Neither generates unauthorized speech nor starts an automatic retry or other API call.
+- Explicit session preferences for slower/direct/restrained praise/plain/light delivery. Four bounded settings, individually reversible, no personality inference and no cross-connection persistence. No new teaching act, affect label or warmth/energy target change.
+- Retains 0.1.3's guarded acknowledgment, exploration, evidence-backed challenge and once-only invitation references. Ordinary authorized read/reply remains compatible without new metadata.
+- Standalone Node standard-library child-process bridge, content identity verification, live scope binding, fail closed, explicit fresh epoch recovery and local multi-connection benchmark.
+## Try it
     python3 -m teacher_expression demo 3 < examples/synthetic.jsonl
-    python3 -m teacher_expression review-example 1 --require-review < examples/reviewed-demo.jsonl
     python3 -m unittest discover -s tests -v
     python3 examples/check_grid.py
     python3 examples/check_review_grid.py
     python3 examples/check_support_grid.py
+    python3 examples/check_presentation_grid.py
     node adapter/test-host.cjs
-For Windows set the adapter's python executable appropriately. 
-- [Host contract](docs/CONTRACT.md)
-- [Existing reviewed plan](docs/REVIEW.md)
-- [New explicit feedback and Chinese examples](docs/SUPPORT.md)
-- [Node adapter and safe integration](docs/NODE-ADAPTER.md)
-- [JSON schemas](schemas/input.schema.json)
-This is a verified independent candidate; nothing here proves real human voice, student outcomes, a particular provider integration, or a production classroom rollout.
+    node adapter/test-presentation.cjs
+    node adapter/benchmark-local.cjs
+No Python/npm dependencies for runtime. See [PRESENTATION.md](docs/PRESENTATION.md), [NODE-ADAPTER.md](docs/NODE-ADAPTER.md), [CONTRACT.md](docs/CONTRACT.md), [SUPPORT.md](docs/SUPPORT.md), [REVIEW.md](docs/REVIEW.md) and JSON schemas. Tested independently on a local process substitute, no real classroom or speech provider. Real audio, semantic correctness of host-approved content and learning effectiveness remain to be validated independently.

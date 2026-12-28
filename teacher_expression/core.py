@@ -1,7 +1,7 @@
 """A single owner invokes one Engine per live connection, serially."""
 import re
 
-VERSION = "0.1.3-rc.1"
+VERSION = "0.1.4-rc.1"
 BASE = {"warmth": .5, "energy": .5}
 # Mode -> desired warmth/energy, preferred pace, emphasis on authorized words, pauses.
 STYLES = {
@@ -14,7 +14,7 @@ STYLES = {
     "own_mistake": (.61, .42, "measured", "teacher_revision", "between_clauses"),
     "gentle_humor": (.62, .51, "natural", "analogy", "brief"),
 }
-KINDS = {"problem_open", "turn_open", "cancel", "request_wait", "resume", "decision", "close"}
+KINDS = {"problem_open", "turn_open", "cancel", "request_wait", "resume", "decision", "close", "preference"}
 ACTS = {"neutral", "ask_method", "notice_relation", "affirm_step", "rephrase", "correct_step",
         "revise_teacher", "analogy", "wait", "clarify_view"}
 SIGNALS = {"asks_why", "requests_hint", "asks_rephrase", "independent_step", "target_visible",
@@ -22,6 +22,18 @@ SIGNALS = {"asks_why", "requests_hint", "asks_rephrase", "independent_step", "ta
            "view_unclear", "conditional_contrast"}
 COMMON = {"session", "epoch", "problem", "problem_seq", "turn", "seq", "kind"}
 DECISION = {"decision_ref", "act", "signals", "correctness", "evidence_ref"}
+# Explicit presentation preferences are bounded, ephemeral settings, not teaching
+# consent, psychological assessment, or new math decisions.
+PREFERENCE_ENUMS = {
+    "pace": {"default","slower"},
+    "phrasing": {"default","direct"},
+    "praise": {"default","restrained"},
+    "tone": {"default","plain","light"},
+}
+PREFERENCE_FIELDS = {"updates","preference_ref"}
+PRESENTATION_KEYS = {"for_decision","content_ref","content_sha256","approval_source"}
+APPROVAL_SOURCES = {"deepseek_approved","ordinary_host_approved"}
+FINGERPRINT = re.compile(r"[a-f0-9]{64}\Z", re.ASCII)
 # Trusted host's closed-plan review, not a text classifier or a model instruction.
 # Ordinary authorized exchanges can stay on the legacy neutral path.
 REVIEW_ENUMS = {
@@ -72,16 +84,32 @@ def valid_review(r, decision_ref):
             and all(type(r[k]) is str and r[k] in allowed for k, allowed in REVIEW_ENUMS.items())
             and ("support" not in r or valid_support(r["support"])))
 
+def valid_preference(x):
+    u=x["updates"]
+    return (ident(x["preference_ref"]) and type(u) is dict and bool(u)
+            and u.keys() <= PREFERENCE_ENUMS.keys()
+            and all(type(v) is str and v in PREFERENCE_ENUMS[k] for k,v in u.items()))
+
+def valid_presentation(p, x):
+    return (type(p) is dict and p.keys()==PRESENTATION_KEYS
+            and ident(p["for_decision"]) and p["for_decision"]==x["decision_ref"]
+            and ident(p["content_ref"]) and type(p["content_sha256"]) is str
+            and FINGERPRINT.fullmatch(p["content_sha256"]) is not None
+            and type(p["approval_source"]) is str and p["approval_source"] in APPROVAL_SOURCES
+            and (p["approval_source"]!="ordinary_host_approved" or x["act"]=="neutral"))
+
 def valid(x):
     if type(x) is not dict or type(x.get("kind")) is not str or x["kind"] not in KINDS:
         return False
     decision = x["kind"] == "decision"
-    required = COMMON | (DECISION if decision else set())
-    if x.keys() != required and (not decision or x.keys() != required | {"review"}):
+    required = COMMON | (DECISION if decision else PREFERENCE_FIELDS if x["kind"]=="preference" else set())
+    if not (required <= x.keys() and x.keys() <= (required | ({"review","presentation"} if decision else set()))):
         return False
     if not (all(ident(x[k]) for k in ("session", "problem"))
             and all(integer(x[k]) for k in ("epoch", "problem_seq", "turn", "seq"))):
         return False
+    if x["kind"] == "preference":
+        return valid_preference(x)
     if not decision:
         return True
     s = x["signals"]
@@ -91,7 +119,8 @@ def valid(x):
             and type(x["correctness"]) is str and x["correctness"] in {"unknown", "correct", "incorrect"}
             and type(s) is list and len(s) <= len(SIGNALS) and all(type(f) is str and f in SIGNALS for f in s)
             and len(set(s)) == len(s)
-            and ("review" not in x or valid_review(x["review"], x["decision_ref"])))
+            and ("review" not in x or valid_review(x["review"], x["decision_ref"]))
+            and ("presentation" not in x or valid_presentation(x["presentation"], x)))
 
 def response(reason, *, action="ignore", mode=None, binding=None, hint=None):
     return {"version": VERSION, "action": action, "mode": mode, "reason": reason,
@@ -217,6 +246,7 @@ class Engine:
         # not stored profile preferences, is required for another challenge.
         self._sealed_challenge_refs = set()
         self._challenge_capacity_exhausted = False
+        self.preferences = {k:"default" for k in PREFERENCE_ENUMS}
 
     def _seal_challenge_ref(self, ref):
         if ref in self._sealed_challenge_refs:
@@ -227,6 +257,30 @@ class Engine:
         self._sealed_challenge_refs.add(ref)
 
     def handle(self, x):
+        o = self._handle(x)
+        # Only a lawful bound decision receives additional content identity.
+        # Never emit any teaching text or playback permission.
+        if (type(x) is dict and x.get("kind")=="decision" and "presentation" in x
+                and o["action"] in {"hold","style_hint_only"} and o["binding"] is not None):
+            p=x["presentation"]
+            o["binding"].update({k:p[k] for k in ("content_ref","content_sha256","approval_source")})
+            utterance=o["action"]=="style_hint_only"
+            waiting=o["reason"] in {"learner_turn","learner_floor_not_released","explicit_self_try","late_current_self_try"}
+            route="same_approved_content" if utterance else "respect_wait" if waiting else "host_review"
+            # Word/tone descriptors are suggestions for the already authorised
+            # wording, not a proposal for another mathematics action.
+            o["expression_advice"] = {
+                "route":route,
+                "wording":("concise_direct" if self.preferences["phrasing"]=="direct" else "natural_spoken") if utterance else None,
+                "feedback":("factual_restraint" if self.preferences["praise"]=="restrained" else "specific_if_verified") if utterance else None,
+                "tone":("plain" if x.get("review",{}).get("tone_request")=="plain" or self.preferences["tone"]=="plain" else self.preferences["tone"]) if utterance else None,
+                "rewrite_requires_deepseek_confirmation":True,
+                "automatic_retry":False,
+                "playback_authorization":False,
+            }
+        return o
+
+    def _handle(self, x):
         if not valid(x):
             return response("bad_event")
         if (x["session"], x["epoch"]) != (self.session, self.epoch) or self.closed:
@@ -275,6 +329,11 @@ class Engine:
             return response("closed", action="retire", binding=scope)
         if self.cancelled:
             return response("cancelled_turn")
+        if k == "preference":
+            # Scope has already passed. This neither grants the floor nor
+            # consumes a teaching decision. Fixed-size current preferences only.
+            self.preferences.update(x["updates"])
+            return response("session_preference_updated", binding=scope)
         if k == "cancel":
             self.cancelled = True
             self.state = dict(BASE)
@@ -329,12 +388,17 @@ class Engine:
         if r.get("tone_request") == "plain":
             self.state = dict(BASE)  # no residual enthusiasm against an explicit request
             mode, why = "neutral", "ordinary_tone_requested"
+        elif self.preferences["tone"]=="plain":
+            self.state=dict(BASE)
+            mode, why="neutral","session_plain_tone"
         elif mode == "gentle_humor" and r.get("need") in {"blocked","direct_help"}:
             self.state = dict(BASE)
             mode, why = "neutral", "plain_during_help"
         if self.fixed_tone:
             mode, why = "neutral", "fixed_tone_comparison"
         warmth, energy, pace, emph, pause = STYLES[mode]
+        if self.preferences["pace"]=="slower":
+            pace="slightly_slower"
         self.state = {"warmth": .65 * warmth + .35 * self.state["warmth"],
                       "energy": .65 * energy + .35 * self.state["energy"]}
         hint = {"pace": pace, "emphasis": emph, "pause": pause,

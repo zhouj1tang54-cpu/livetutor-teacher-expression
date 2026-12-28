@@ -105,6 +105,38 @@
         "kind": {
           "const": "decision"
         },
+        "presentation": {
+          "additionalProperties": false,
+          "properties": {
+            "approval_source": {
+              "enum": [
+                "deepseek_approved",
+                "ordinary_host_approved"
+              ]
+            },
+            "content_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "content_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "for_decision": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "approval_source",
+            "content_ref",
+            "content_sha256",
+            "for_decision"
+          ],
+          "type": "object"
+        },
         "problem": {
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
@@ -215,6 +247,38 @@
         },
         "kind": {
           "const": "decision"
+        },
+        "presentation": {
+          "additionalProperties": false,
+          "properties": {
+            "approval_source": {
+              "enum": [
+                "deepseek_approved",
+                "ordinary_host_approved"
+              ]
+            },
+            "content_ref": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "content_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "for_decision": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "approval_source",
+            "content_ref",
+            "content_sha256",
+            "for_decision"
+          ],
+          "type": "object"
         },
         "problem": {
           "maxLength": 64,
@@ -480,6 +544,93 @@
         "session",
         "signals",
         "turn"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "epoch": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "kind": {
+          "const": "preference"
+        },
+        "preference_ref": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "problem": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "problem_seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "seq": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "session": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "turn": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "updates": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "pace": {
+              "enum": [
+                "default",
+                "slower"
+              ]
+            },
+            "phrasing": {
+              "enum": [
+                "default",
+                "direct"
+              ]
+            },
+            "praise": {
+              "enum": [
+                "default",
+                "restrained"
+              ]
+            },
+            "tone": {
+              "enum": [
+                "default",
+                "light",
+                "plain"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "epoch",
+        "kind",
+        "preference_ref",
+        "problem",
+        "problem_seq",
+        "seq",
+        "session",
+        "turn",
+        "updates"
       ],
       "type": "object"
     }
