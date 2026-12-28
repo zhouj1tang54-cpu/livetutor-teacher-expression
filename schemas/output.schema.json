@@ -1211,7 +1211,7 @@
       "type": "string"
     },
     "version": {
-      "const": "0.1.5-rc.1"
+      "const": "0.1.6-rc.1"
     }
   },
   "required": [

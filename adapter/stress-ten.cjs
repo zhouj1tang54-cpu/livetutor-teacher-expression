@@ -11,7 +11,7 @@ function event(b,kind,seq,extra={}){return {...b,kind,seq,...extra};}
 async function flow(i){
  const session="stress-"+i,slow=i%2===0,epoch=1,a=new TeacherExpressionAdapter({session,epoch,python:PY,requireReview:true,timeoutMs:10000,maxQueue:8});
  let seq=0,b={session,epoch,problem:"p",problem_seq:1,turn:1},count=0,bursts=0,cancels=0,upperRss=0,lat=[];
- const began=performance.now();
+ const began=performance.now();let shutdownResult;
  async function send(x,action){
   const t=performance.now();const o=await a.submit(x);lat.push(performance.now()-t);count++;assert.equal(o.status,"ok");assert.equal(o.advice.action,action);
   return o;
@@ -39,11 +39,11 @@ async function flow(i){
    if((t-1)%50===0){const v=rss(a.child.pid);if(v!==null)upperRss=Math.max(upperRss,v);}
   }
   await send(event(b,"close",++seq),"retire");
- }finally{await a.shutdown();}
+ }finally{shutdownResult=await a.shutdown();assert.equal(shutdownResult.status,"closed");assert(a.childClosed);}
  lat.sort((x,y)=>x-y);
  return {session,turns:250,events:count,bursts,cancels,elapsed_ms:performance.now()-began,
     burst_completion_p50_ms:lat[Math.floor((lat.length-1)*.5)],burst_completion_p95_ms:lat[Math.floor((lat.length-1)*.95)],
-    sampled_child_rss_kib:upperRss||null};
+    sampled_child_rss_kib:upperRss||null,shutdown:shutdownResult.status,child_exit_code:a.child.exitCode,child_exit_signal:a.child.signalCode};
 }
 async function faults(){
  const a=new TeacherExpressionAdapter({session:"fault",epoch:1,python:PY,maxQueue:2,timeoutMs:3000});
@@ -52,13 +52,13 @@ async function faults(){
   // Queue count rises synchronously; third deliberate overflow retires only this child.
   const p1=a.submit(event(b,"problem_open",1)),p2=a.submit(event(b,"turn_open",2,{turn:2})),p3=a.submit(event(b,"close",3));
   const r=await Promise.all([p1,p2,p3]);assert(r.every(x=>x.status==="unavailable"&&x.advice===null));assert.equal(r[2].reason,"adapter_queue_limit");
- }finally{await a.shutdown();}
+ }finally{assert.equal((await a.shutdown()).status,"closed");assert(a.childClosed);}
  const b=new TeacherExpressionAdapter({session:"fault-two",epoch:1,python:PY,timeoutMs:3000});
  try{
   const z={session:"fault-two",epoch:1,problem:"p",problem_seq:1,turn:1};
   assert.equal((await b.submit(event(z,"problem_open",1))).status,"ok");
   b.child.kill("SIGKILL");const o=await b.submit(event(z,"close",2));assert.equal(o.status,"unavailable");assert.equal(o.advice,null);
- }finally{await b.shutdown();}
+ }finally{assert.equal((await b.shutdown()).status,"closed");assert(b.childClosed);}
  return ["intentional queue burst overflow: failed closed, all three pending unavailable","intentional actual subprocess kill: no advice"];
 }
 (async()=>{
@@ -69,5 +69,5 @@ async function faults(){
  cpu_cores:os.cpus().length,total_memory_bytes:os.totalmem(),node_parent_peak_rss_kib:process.resourceUsage().maxRSS,
  node_parent_cpu_microseconds:process.cpuUsage(cpu),wall_ms:performance.now()-start,normal_connections:10,
  normal_turns:children.reduce((a,b)=>a+b.turns,0),normal_events:children.reduce((a,b)=>a+b.events,0),
- fault_probe_connections:2,faults:faultResults,children,latency_definition:"queue-burst completion; local JSONL only, no MOSS/DeepSeek"},null,2));
+ fault_probe_connections:2,confirmed_child_closes:children.filter(x=>x.shutdown==="closed").length+2,faults:faultResults,children,latency_definition:"queue-burst completion; local JSONL only, no MOSS/DeepSeek"},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});

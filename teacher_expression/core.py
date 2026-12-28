@@ -3,7 +3,7 @@ import re
 from collections import deque
 from copy import deepcopy
 
-VERSION = "0.1.5-rc.1"
+VERSION = "0.1.6-rc.1"
 BASE = {"warmth": .5, "energy": .5}
 # Mode -> desired warmth/energy, preferred pace, emphasis on authorized words, pauses.
 STYLES = {

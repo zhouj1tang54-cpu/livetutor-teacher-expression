@@ -5,7 +5,7 @@ const cwd=path.resolve(__dirname,".."),python=process.env.PYTHON||(process.platf
 const env={...process.env,PYTHON:python};
 const commands=[[python,["-m","unittest","discover","-s","tests"]],
  ...["check_grid.py","check_review_grid.py","check_support_grid.py","check_presentation_grid.py","check_segment_grid.py"].map(p=>[python,["examples/"+p]]),
- ...["test-host.cjs","test-presentation.cjs","test-segments.cjs","test-platform.cjs","stress-ten.cjs"].map(p=>[process.execPath,["adapter/"+p]])];
+ ...["test-host.cjs","test-presentation.cjs","test-segments.cjs","test-platform.cjs","test-reverse-core.cjs","test-reverse-controls.cjs","test-reverse-queue.cjs","test-reverse-late.cjs","stress-ten.cjs"].map(p=>[process.execPath,["adapter/"+p]])];
 for(const [exe,args] of commands){
  const r=spawnSync(exe,args,{cwd,env,stdio:"inherit",shell:false,windowsHide:true});
  if(r.error||r.status!==0){console.error("Local verification failed",r.error||r.status);process.exitCode=1;break;}

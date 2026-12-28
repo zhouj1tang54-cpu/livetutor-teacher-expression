@@ -1,6 +1,10 @@
 # Teacher Expression Engine / 教师表达层
-**0.1.5-rc.1** — standalone local expression advice for already approved teaching content. MIT; upstream attribution preserved. The teaching model alone decides mathematical content, method, next action and final words. The host validates exact content, current generation, authorization, audio and board; this advisor only offers symbolic presentation hints, hold or review, never solves or authorizes playback.
-## New
+**0.1.6-rc.1** — standalone local expression advice for already approved teaching content. MIT; upstream attribution preserved. The teaching model alone decides mathematical content, method, next action and final words. The host validates exact content, current generation, authorization, audio and board; this advisor only offers symbolic presentation hints, hold or review, never solves or authorizes playback.
+## 0.1.6 reverse-audit maintenance / 边界修复
+- Rejected malformed or stale events no longer erase a valid segment preview. Ordered acknowledgments retire old advice even for a future scope queued before its open was observed; earlier preferences cannot invalidate a later queued plan. No Python teaching/affect rule or target changed.
+- Shutdown now waits for actual child close after a bounded grace/forced-stop cycle and returns a status. A sent signal is not proof of process exit. The existing host must still retire live audio independently.
+- New synthetic reverse-edge probes; host integration and blind-listening acceptance in [HOST-ACCEPTANCE](docs/HOST-ACCEPTANCE.md). Actual Windows/provider/classroom/learning results not claimed.
+## Retained
 - Optional host-preapproved semantic segment plan. Exact full-content and segment identities, ordered one-time requests, stale/cancelled advice discarded. The advisor never splits, changes, or concatenates mathematical text for playback. Ordinary streaming: give advice per approved step immediately; **no buffering an entire answer** or mandatory new fields.
 - Explicit reversible style preference sequence; reject old feedback even when transported later, bounded recent reference deduplication. No psychological inference or new affect mode/targets.
 - Existing strict review/host_review vs respect_wait, content identity, wait/cancel, prior challenge boundary, and Node local process bridge remain. Re-review always belongs to host/teaching model, not this module; no auto-retry or new provider call.

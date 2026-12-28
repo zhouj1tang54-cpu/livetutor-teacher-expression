@@ -1,4 +1,4 @@
-"""Regenerate shape documentation, not a runtime dependency."""
+"""Regenerate bundled shape metadata; the Python core remains authoritative on semantics."""
 import json,sys
 from pathlib import Path
 p=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(p))
